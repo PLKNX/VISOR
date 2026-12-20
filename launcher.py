@@ -4,6 +4,11 @@ import sys, os, re, json, time, traceback
 import wave, base64, hashlib, hmac, marshal, zipfile, shutil, subprocess, threading, queue, socket, ssl, struct, ctypes, webbrowser, datetime, collections, statistics
 import urllib.request, urllib.parse, urllib.error, http.client, concurrent.futures, itertools, math, random, tempfile, uuid, csv, io, glob, string
 import email, html, html.parser, logging, typing, functools, operator, copy, decimal, fractions, binascii, zlib, bz2, lzma, platform, signal, secrets
+import http.server, locale, logging.handlers
+try:
+    import winreg
+except ImportError:
+    pass
 import webview
 import vpk
 

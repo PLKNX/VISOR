@@ -32,4 +32,4 @@ PATCHES: Settings -> App updates -> Install a patch (.zip). The patch signature 
 Microsoft Edge WebView2 Runtime is required (included in Windows 11 and newer Windows 10).
 
 
-ИЗМЕНЕНИЯ 1.7.8: установщик исправлен (удаление через «Параметры Windows» теперь определяет режим удаления по имени файла и по ключу, ждёт закрытия процесса и стирает папку после выхода). Проверка на настоящей Windows не выполнялась.
+ИЗМЕНЕНИЯ 1.7.8: в лаунчер добавлены модули logging.handlers, http.server, locale, winreg (без них приложение падало с ошибкой «No module named logging.handlers»); исправлено удаление через «Параметры Windows». На настоящей Windows сборка мной не запускалась.
