@@ -1,5 +1,5 @@
-VISOR 1.6.9a · обновление №27 · разработчик PLKNX (2026)
-VISOR 1.6.9a · update #27 · developed by PLKNX (2026)
+VISOR 1.7.8 · обновление №36 · разработчик PLKNX (2026)
+VISOR 1.7.8 · update #36 · developed by PLKNX (2026)
 
 РУССКИЙ
 В этом архиве нет читаемого исходного кода: приложение лежит в защищённом файле visor_app.vpk (зашифровано, подписано, скомпилировано под Python 3.12).
@@ -30,3 +30,6 @@ The .exe is not included: it is produced by your build, and it has not been run 
 
 PATCHES: Settings -> App updates -> Install a patch (.zip). The patch signature is verified; foreign or modified patches are rejected.
 Microsoft Edge WebView2 Runtime is required (included in Windows 11 and newer Windows 10).
+
+
+ИЗМЕНЕНИЯ 1.7.8: установщик исправлен (удаление через «Параметры Windows» теперь определяет режим удаления по имени файла и по ключу, ждёт закрытия процесса и стирает папку после выхода). Проверка на настоящей Windows не выполнялась.

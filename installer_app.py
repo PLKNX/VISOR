@@ -57,6 +57,25 @@ def desktop_dir():
     return d or os.path.join(os.path.expanduser("~"), "Desktop")
 
 
+def run_cleanup(me, d):
+    bat = os.path.join(os.environ.get("TEMP") or os.path.dirname(d), "visor_cleanup.bat")
+    lines = ["@echo off", "for /l %%i in (1,1,30) do (", "  ping 127.0.0.1 -n 2 >nul",
+             '  del /f /q "%s" >nul 2>&1' % me, '  rmdir /s /q "%s" >nul 2>&1' % d,
+             '  if not exist "%s" goto done' % d, ")", ":done", '(goto) 2>nul & del /f /q "%~f0"']
+    with open(bat, "w", encoding="cp866", errors="replace") as f:
+        f.write("\r\n".join(lines) + "\r\n")
+    subprocess.Popen(["cmd", "/c", bat], creationflags=NOWIN | 0x00000200, close_fds=True)
+
+
+def detect_mode():
+    args = [a.lower() for a in sys.argv[1:]]
+    if any(a in ("--uninstall", "/uninstall", "-uninstall") for a in args):
+        return "uninstall"
+    if os.path.basename(sys.executable).lower() == "uninstall.exe":
+        return "uninstall"
+    return "install"
+
+
 class Setup:
     def __init__(self, mode):
         self.mode = mode
@@ -65,6 +84,7 @@ class Setup:
         self.install_dir = DEFAULT_DIR
         self.launch_after = True
         self.window = None
+        self.cleanup = None
 
     # ---------- для интерфейса ----------
     def info(self):
@@ -226,18 +246,32 @@ class Setup:
                 pass
         time.sleep(0.4)
         self._set(3, 75)
-        try:
-            os.remove(os.path.join(d, "VISOR.exe"))
-        except OSError:
-            pass
+        for _ in range(20):
+            if IS_WIN:
+                run_hidden(["taskkill", "/IM", "VISOR.exe", "/F", "/T"])
+            try:
+                os.remove(os.path.join(d, "VISOR.exe"))
+            except FileNotFoundError:
+                break
+            except OSError:
+                time.sleep(0.5)
+                continue
+            break
         if o.get("purge"):
             shutil.rmtree(DATA_ROOT, ignore_errors=True)
         else:
             shutil.rmtree(os.path.join(DATA_ROOT, "patches"), ignore_errors=True)
         me = sys.executable if getattr(sys, "frozen", False) else ""
-        if IS_WIN and me and os.path.dirname(os.path.abspath(me)).lower() == os.path.abspath(d).lower():
-            subprocess.Popen('cmd /c ping 127.0.0.1 -n 4 >nul & del /f /q "%s" & rmdir "%s"' % (me, d), shell=True, creationflags=NOWIN)
-        else:
+        for n in (os.listdir(d) if os.path.isdir(d) else []):
+            p = os.path.join(d, n)
+            if me and os.path.abspath(p).lower() == os.path.abspath(me).lower():
+                continue
+            try:
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+            except OSError:
+                pass
+        self.cleanup = (me, os.path.abspath(d)) if IS_WIN and me else None
+        if not self.cleanup:
             shutil.rmtree(d, ignore_errors=True)
         time.sleep(0.4)
 
@@ -246,7 +280,7 @@ HTML = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>\n:roo
 
 
 def main():
-    mode = "uninstall" if "--uninstall" in sys.argv else "install"
+    mode = detect_mode()
     os.environ.setdefault("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
     import webview
     s = Setup(mode)
@@ -255,6 +289,8 @@ def main():
     s.window = w
     try:
         webview.start(gui="edgechromium")
+        if s.cleanup:
+            run_cleanup(*s.cleanup)
     except Exception as e:
         try:
             ctypes.windll.user32.MessageBoxW(0, "Нужен Microsoft Edge WebView2 Runtime.\n" + str(e)[:200], "VISOR Setup", 0x10)
